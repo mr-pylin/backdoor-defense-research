@@ -1,0 +1,792 @@
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%% Article draft for submission to ISeCure Journal %%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\documentclass[Print]{../Style/isecure-v24}
+
+\pdfminorversion=4
+%\usepackage{amsmath,amssymb}
+%\usepackage{array}
+\usepackage{lipsum}
+\usepackage{algpseudocode,algorithm}
+\usepackage[colorlinks, bookmarksnumbered, linkcolor=darkblue, citecolor=darkred, urlcolor=darkgreen]{hyperref}
+\providecommand{\theHpart}{0}
+\usepackage[numbers,sort&compress]{natbib}
+\usepackage[all]{hypcap}
+\usepackage{../Style/picins}
+\usepackage{lettrine}
+\usepackage{wrapfig}
+\usepackage{graphicx}
+\usepackage{subcaption}
+%\usepackage{multicol}
+
+%\hypersetup{colorlinks=true}
+\usepackage{amsthm}
+\usepackage{amssymb,amsmath,amsfonts,eqnarray,breqn}
+\usepackage{fancyhdr}
+%\usepackage{cite}
+\usepackage{ragged2e}
+\usepackage{enumitem}   
+\usepackage{refcount}
+\usepackage[protrusion=true,expansion=true]{microtype}
+\usepackage{float}
+\usepackage[greek,english]{babel}
+\usepackage[LGR,T1]{fontenc}
+\usepackage{booktabs}
+\usepackage{afterpage}
+\usepackage{multirow}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%\theoremstyle{plain}
+
+\DisableLigatures[f]{encoding=*,family=*}
+\graphicspath{{figures/},{../Style/}}
+\DeclareGraphicsExtensions{.jpg,.pdf,.png}
+\input{../Style/Theorem-Styles.tex}
+\articletype{Short Paper}
+\def\sectionautorefname{Section} % localizing \autoref{}
+\def\subsectionautorefname{Section} % localizing \autoref{}
+\def\subsubsectionautorefname{Section} % localizing \autoref{}
+\providecommand*{\lemmaautorefname}{Lemma}
+%\newcommand{\subsubsectionautorefname}{Section}
+\usepackage{titlesec}
+\setcounter{secnumdepth}{4}
+\titleformat{\paragraph}
+{\normalfont\normalsize\bfseries}{\theparagraph}{1em}{}
+\titlespacing*{\paragraph}
+{0pt}{3.25ex plus 1ex minus .2ex}{1.5ex plus .2ex}
+
+\journal{ISeCure}
+\company{ISC}
+\copyrightyear{2018}
+\journalsite{http://www.isecure-journal.org}
+\firstpage{1} % TODO
+
+
+
+\makeatletter
+\begingroup \lccode`+=32 \lowercase
+ {\endgroup \def\Url@ObeySp{\Url@Edit\Url@String{ }{+}}}
+ \def\Url@space{\penalty\Url@sppen\ }
+\makeatother
+
+
+%%%%% Use the following commands for putting a watermark
+%\usepackage{type1cm}
+%\usepackage{eso-pic}
+%\makeatletter
+%\AddToShipoutPicture{
+%            \setlength{\@tempdimb}{.5\paperwidth}
+%            \setlength{\@tempdimc}{.5\paperheight}
+%            \setlength{\unitlength}{1pt}
+%            \put(\strip@pt\@tempdimb,\strip@pt\@tempdimc){
+%        \makebox(600,-900){\rotatebox{45}{\textcolor[gray]{0.90}
+%        {\fontsize{2cm}{2cm}\selectfont{\bfseries{Uncorrected~~~~Proof}}}}}
+%            }
+%}
+%\makeatother
+
+%Use the following command for putting line numbers
+\usepackage[displaymath]{lineno}  %DON'T COMMENT EVEN IF YOU DONT WANT LINE NOS
+\newcommand*\patchAmsMathEnvironmentForLineno[1]{
+  \expandafter\let\csname old#1\expandafter\endcsname\csname #1\endcsname
+  \expandafter\let\csname oldend#1\expandafter\endcsname\csname end#1\endcsname
+   \renewenvironment{#1}
+     {\linenomath\csname old#1\endcsname}
+     {\csname oldend#1\endcsname\endlinenomath}}
+\newcommand*\patchBothAmsMathEnvironmentsForLineno[1]{
+  \patchAmsMathEnvironmentForLineno{#1}
+  \patchAmsMathEnvironmentForLineno{#1*}}
+\AtBeginDocument{
+\patchBothAmsMathEnvironmentsForLineno{equation}
+\patchBothAmsMathEnvironmentsForLineno{align}
+\patchBothAmsMathEnvironmentsForLineno{flalign}
+\patchBothAmsMathEnvironmentsForLineno{alignat}
+\patchBothAmsMathEnvironmentsForLineno{gather}
+\patchBothAmsMathEnvironmentsForLineno{multline}
+}
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\newtheorem{cor}{Corollary}[section]
+\newtheorem{exmp}{Example}[section]
+\newtheorem{construction}{Construction}[section]
+\newtheorem{defn}{Definition}[section]
+\newcommand*\concat{\mathbin{\|}}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+
+\newcommand{\cleanIcon}{\protect\includegraphics[height=1em]{emojis/clean.pdf}}
+\newcommand{\poisonIcon}{\protect\includegraphics[height=1em]{emojis/poison.pdf}}
+\newcommand{\teacherIcon}{\protect\includegraphics[height=1em]{emojis/teacher.pdf}}
+\newcommand{\studentIcon}{\protect\includegraphics[height=1em]{emojis/student.pdf}}
+\newcommand{\heavyIcon}{\protect\includegraphics[height=1em]{emojis/heavy.pdf}}
+\newcommand{\lightIcon}{\protect\includegraphics[height=1em]{emojis/light.pdf}}
+
+
+
+
+
+\begin{document}
+%\linenumbers
+\begin{frontmatter}
+
+%------------------- Paper Title ------------------------------
+% Titles are generally capitalized except for words such as a, an, and, as, at, but, by, for, in, nor, of, on, or, the, to and up, which are usually not capitalized unless they are the first or last word of the title. Linebreaks \\ can be used within to get better formatting as desired. Do not put math or special symbols in the title. Title of up to 17 words should not contain the name of locations, countries or cities of the research as well as abbreviations. Avoid complicated and technical expressions and do not use vague expressions. The title should be oriented to ISeCure scope issues while not being obscure or meaningless.
+
+\def\NoDingTitle{Backdoor Defense via Aggregation of Outsourced Models using Multi-Stage Knowledge Distillation}
+\title{\NoDingTitle\textsuperscript{ }}
+
+%------------------- Author names and Affiliations ------------------------------
+% Add your name, affiliations and email in this part. Please consider that an academic email is preferred. If the fisrt author isn't corresponding author in your case, please set the CorAuth option in \author command for that author. 
+
+\author[a1]{Amirhossein Heydari},%
+\ead{amirhossein.heydari@khu.ac.ir}
+\author[a2,CorAuth]{Azadeh Mansouri}, and%
+\ead{a_mansouri@khu.ac.ir}
+\author[a3]{Ahmad Mahmoudi-Aznaveh}
+\ead{a_mahmoudi@sbu.ac.ir}
+
+
+\address[a1]{Department of Electrical and Computer Engineering, Faculty of Engineering, Kharazmi University, Tehran, Iran }
+\address[a2]{Department of Electrical and Computer Engineering, Faculty of Engineering, Kharazmi University, Tehran, Iran }
+\address[a3]{Cyberspace Research Institute, Shahid Beheshti University, Tehran, Iran}
+
+\corauth[CorAuth]{Corresponding author.}% Do not change this field.
+
+
+%------------------- Abstract ------------------------------
+\begin{abstract}
+
+Backdoor attacks pose a significant threat to deep learning systems by injecting hidden malicious behavior to the model while preserving high accuracy on clean data. Such attacks are particularly dangerous in scenarios where users rely on pre-trained models or outsource training to untrusted parties. In this work, we propose a practical defense strategy that assumes no knowledge of the backdoor trigger or the training process, relying on a small trusted clean dataset. Our method introduces a two-stage pipeline: First, we aggregate predictions from multiple potentially compromised models to train an intermediate Teacher-Aggregation (TA) model; then, we distill this knowledge into a compact light-weight student model. This multi-stage approach effectively alleviates backdoor effects while preserving clean accuracy. Experimental results on MNIST and CIFAR-10 demonstrate that our method significantly reduces the Attack Success Rate (ASR)—to approximately 0.1\% on MNIST and 2.6\% on CIFAR-10—outperforming baseline ensemble defenses. Furthermore, our lightweight student model is suitable for edge deployment, providing a generic and scalable defense that remains robust under minimal assumptions, making it well-suited for real-world applications in adversarial environments. Our code is available at: \mbox{\url{https://github.com/mr-pylin/backdoor-toolbox}}
+
+\end{abstract}
+
+
+%---------------------- Keywords -------------------------------
+\begin{keyword}
+
+Backdoor Mitigation, Black-box Model Defense, Knowledge Distillation, Model Aggregation Strategy, Trigger Suppression, Untrusted Model Scenario
+
+\end{keyword}
+
+
+\makeatother
+
+\end{frontmatter}
+
+\addtolength{\parskip}{2mm}
+
+
+%---------------------- Introduction ---------------------------
+\section{Introduction} \label{sec:intro}
+
+With the widespread adoption of deep neural networks (DNNs) in mission-critical applications, concerns about their security have received increasing attention. Backdoor learning has emerged as a particularly serious threat, in which adversaries embed triggers—often imperceptible, but sometimes clearly visible—into a model by maliciously manipulating training data or gaining control over the training process. This threat poses a significant risk to the widely practiced approach of downloading unverified datasets or pre-trained models from external sources, as well as outsourcing the training process to third-party platforms.
+
+In many real-world scenarios, users rely on pre-trained models or externally sourced datasets due to hardware limitations, time constraints, or the high cost of data curation. However, both approaches pose serious security risks: pre-trained models may be compromised through backdoor attacks, and public datasets can contain poisoned samples designed to trigger malicious behavior. Outsourcing training or distributing it across multiple untrusted environments—common in large-scale or collaborative settings—further increases the attack surface. In such cases, limited visibility into the training pipeline makes it difficult to detect backdoor insertion, and adversaries can exploit fragmented data partitions to inject targeted triggers, leading to model contamination.
+
+What makes backdoor attacks particularly insidious is that poisoned models typically maintain high accuracy on clean data, concealing their malicious behavior unless triggered under specific conditions. This renders traditional validation methods ineffective and complicates efforts to detect or mitigate such threats. As recent studies have demonstrated, even widely used model-sharing platforms can unknowingly host and distribute backdoored models, underscoring the growing need for post-hoc defense mechanisms.
+
+We propose a lightweight defense strategy that assumes no knowledge of the backdoor trigger and requires only a small trusted clean subset. Our method leverages model aggregation and knowledge distillation to reconstruct a robust, compact model from a set of suspicious models, even when each may be partially compromised. By operating with minimal assumptions about the poisoning mechanism, our approach remains practical in real-world deployment scenarios.
+
+As illustrated in \textbf{Figure~\ref{fig:overview}}: we propose a scenario that is structured into four distinct stages.
+\begin{itemize}
+  \item \textbf{Stage 1 – Baseline Clean Model}
+  \item \textbf{Stage 2 – Simulated Poisoned Models}
+  \item \textbf{Stage 3 – Baseline Defense Evaluation}
+  \item \textbf{Stage 4 – Proposed Defense}, which comprises two components:
+  \begin{itemize}
+    \item \textbf{Stage 4.1 – Aggregation}
+    \item \textbf{Stage 4.2 – Knowledge Distillation}
+  \end{itemize}
+\end{itemize}
+
+Stage~1 involves training a clean baseline model to serve as a reference for both performance and behavioral analysis. In Stage~2, we simulate poisoned models by introducing backdoor triggers through data poisoning, representing potential real-world attack scenarios. Stage~3 applies baseline ensemble-based defenses—specifically hard and soft voting—on the poisoned models generated in Stage~2, serving as a reference point to evaluate the effectiveness of our proposed defense.
+
+Finally, Stage~4 introduces our proposed defense mechanism, composed of two components: Stage~4.1 – Aggregation, where parameters from multiple neural networks are combined to dilute the influence of backdoored models and improve robustness; and Stage~4.2 – Knowledge Distillation, where the ensemble’s knowledge is transferred to a lightweight student model, effectively eliminating backdoor behaviors while retaining generalization. This final stage not only enhances security but also yields a more compact and deployment-friendly model.
+
+To demonstrate the effectiveness of our method, we evaluate it on standard benchmarks including MNIST and CIFAR-10 under multiple backdoor settings. Our aggregation and distillation approach reduces the Attack Success Rate (ASR) from 17.2\% (soft vote) and 5.6\% (hard vote) to as low as 0.1\% on MNIST, while maintaining high Clean Data Accuracy (CDA) around 98.9\%. On the more challenging CIFAR-10 benchmark, we still achieve a competitive ASR reduction—down to 2.6\%. These results highlight the robustness of our method, particularly in untrusted settings, and its ability to recover a secure and lightweight model.
+
+The remainder of this paper is organized as follows. Section~2 reviews related work on backdoor attacks and defenses. Section~3 introduces our proposed defense method in detail. Section~4 outlines the experimental setup, including datasets, attack settings, and evaluation metrics. Section~5 presents and analyzes the experimental results. Finally, Section~6 concludes the paper.
+
+
+%---------------------- Related Work ---------------------------
+\section{Related Work} \label{sec:related}
+
+% The field of backdoor attacks and defenses in deep learning has evolved rapidly, exposing vulnerabilities in even state-of-the-art models. 
+Early work revealed that a model trained on mostly clean data could be manipulated to misclassify inputs embedded with a specific \textbf{trigger} into an attacker-chosen \textbf{target class}. For example, \textbf{label-flipping attack}~\cite{chen2017targeted} introduced targeted poisoning attacks that flip a few labels and achieve more than\(90\%\) attack success rate with only \(\sim 50\) poisoned samples. Around the same time, \textbf{BadNets}~\cite{gu2019badnets} showed that an outsourced model could behave normally on clean data while misclassifying any input containing a special trigger.
+
+% Since then, attacks have become increasingly stealthy and adaptable. \textbf{Clean-label attacks}~\cite{zhao2020clean} preserve correct labels while injecting imperceptible triggers. \textbf{Invisible and sample-specific triggers}~\cite{li2021invisible} via steganography, \textbf{natural reflection-based triggers}~\cite{liu2020reflection} showing that even real-world phenomena can be weaponized, and even \textbf{frequency-domain based attacks}~\cite{wang2022invisible} push the boundaries of detection. The \textbf{conditional backdoor}~\cite{duan2024conditional} activates only under certain image transformations (e.g., JPEG compression), while \textbf{switchable backdoors}~\cite{yang2024not} can be turned on/off via an extra prompt, making them extremely evasive. Moreover, attacks targeting pre-trained models in \textbf{transfer learning}~\cite{wang2020backdoor} demonstrate that poisoning doesn’t always occur during initial training—it can propagate during fine-tuning. Another stealthy attack vector exploits the \textbf{quantization artifacts} commonly introduced during model compression or deployment on low-resource devices. \textbf{Qu-anti-zation}~\cite{hong2021qu} demonstrated that backdoor triggers can be designed to activate only when the model undergoes quantization, making them invisible during full-precision evaluation but effective in deployment environments.
+Since the early attacks, backdoors have become increasingly stealthy and diverse. \textbf{Clean-label attacks}\cite{zhao2020clean} preserve correct labels while injecting imperceptible triggers, and other works have explored stealth through novel trigger designs such as steganographic\cite{li2021invisible}, natural reflection-based~\cite{liu2020reflection}, and frequency-domain perturbations~\cite{wang2022invisible}. More advanced techniques include \textbf{conditional backdoors}\cite{duan2024conditional} that activate under specific transformations (e.g., JPEG compression), and \textbf{switchable backdoors}\cite{yang2024not} can be turned on/off via an extra prompt, making them extremely evasive. Attacks have also targeted \textbf{transfer learning}\cite{wang2020backdoor}, showing that poisoned behavior can propagate during fine-tuning, and exploited \textbf{quantization artifacts} in model compression: \textbf{Qu-anti-zation}\cite{hong2021qu} demonstrated triggers that remain dormant in full precision but activate post-quantization.
+
+% In response, defense techniques have evolved in waves. Early defenses relied on \textbf{activation clustering} and \textbf{trigger synthesis}, such as \textbf{Neural Cleanse}~\cite{wang2019neural} and \textbf{ABS}~\cite{liu2019abs}, but these methods often failed under adaptive attacks. \textbf{Pruning and fine-tuning} emerged as practical alternatives: \textbf{Fine-Pruning}~\cite{liu2018fine} prunes suspicious neurons to mitigate backdoor behavior, while re-training a model on a small clean dataset~\cite{gao2019strip} can partially restore its integrity. However, these methods typically degrade clean accuracy or require access to clean data. \textbf{Anti-Backdoor Learning (ABL)}~\cite{li2021anti} proposed suppressing backdoor features directly by enforcing entropy maximization and learning trigger-invariant representations. \textbf{Knowledge distillation (KD)}-based methods have also emerged as a powerful defense strategy: Paper~\cite{yoshida2020disabling} distilled a clean student from a potentially poisoned teacher, while~\cite{ying2023nba} introduced \textbf{neural behavior alignment} to reduce the influence of trigger patterns. Another strategy exploits the \textbf{non-transferability of triggers} across models, as shown by~\cite{li2023ntd}, where poisoned samples are flagged if predictions differ significantly across multiple networks. In parallel, \textit{Nearest is Not Dearest}~\cite{li2024nearest} tackled a different threat class—\textbf{quantization-conditioned backdoors}—by proposing \textbf{quantization-aware training} combined with \textbf{nearest-neighbor smoothing}.
+In response, defense techniques have evolved in waves. Early defenses relied on \textbf{activation clustering} and \textbf{trigger synthesis}, such as \textbf{Neural Cleanse}~\cite{wang2019neural} and \textbf{ABS}~\cite{liu2019abs}, but often failed under adaptive attacks. \textbf{Pruning and fine-tuning} emerged as practical alternatives: \textbf{Fine-Pruning}~\cite{liu2018fine} prunes suspicious neurons, while re-training on a small clean dataset~\cite{gao2019strip} can partially restore integrity. However, these methods typically degrade clean accuracy or require access to clean data. \textbf{Anti-Backdoor Learning (ABL)}~\cite{li2021anti} suppresses backdoor features via entropy maximization and trigger-invariant representation learning. \textbf{Knowledge distillation (KD)}-based defenses also gained traction:~\cite{yoshida2020disabling} distilled a clean student from a poisoned teacher, while~\cite{ying2023nba} introduced \textbf{neural behavior alignment} to reduce trigger influence. Another strategy exploits the \textbf{non-transferability of triggers} across models, as shown by~\cite{li2023ntd}, where poisoned samples are flagged if predictions differ significantly across networks. In parallel, \textit{Nearest is Not Dearest}~\cite{li2024nearest} tackled \textbf{quantization-conditioned backdoors} using \textbf{quantization-aware training} with \textbf{nearest-neighbor smoothing}.
+
+
+Yet, attackers remain adaptive.~\cite{peng2024model} evaluated several \textbf{adaptive poisoning techniques} and demonstrated that many defenses (e.g., \textbf{Neural Cleanse}, \textbf{Fine-Pruning}) can be bypassed through minimal trigger design adjustments. The \textbf{BackdoorBench benchmark}~\cite{wu2022backdoorbench} further highlights this: in extensive evaluations of attacks vs. defenses, it concludes that \textbf{no single defense generalizes well}, especially under new or unseen triggers.
+
+Amid this arms race, \textbf{ensemble- and distillation-based defenses} emerged as a promising approach. The intuition is that backdoors are often model-specific; thus, aggregating outputs from multiple independently trained models can cancel out malicious behavior. For example, \textbf{BDEL}~\cite{xing2024bdel} and \textbf{BDEKD}~\cite{zhang2025bdekd} showed that ensemble learning can lower the backdoor success rate, and combining it with \textbf{KD} leads to better robustness. In contrast, our method operates under a stricter and more realistic threat model where all teacher models may be untrusted and potentially backdoored. To mitigate this, we propose a \textbf{layered distillation process}: we first aggregate teacher outputs via a clean-data-trained intermediate ``TA model,'' then distill its calibrated predictions into a final student. This two-stage pipeline helps isolate and suppress malicious signals embedded in individual teachers, resulting in a student model that is robust against even fully compromised ensembles, while maintaining high clean accuracy. Moreover, our approach yields a \textbf{single lightweight student model} at inference time, which offers improved deployment efficiency compared to maintaining a full ensemble.
+
+In \textbf{federated learning (FL)}, backdoor threats manifest differently due to the decentralized nature of training. Several works have shown that FL is vulnerable to \textbf{poisoning attacks}~\cite{wang2022knowledge}, and in response, defenses such as \textbf{ADFL}~\cite{zhu2023adfl} have been proposed, which use \textbf{adversarial distillation} to suppress malicious updates. However, these defenses are designed to operate during collaborative training, where client behaviors can be monitored and aggregated iteratively. In contrast, our setting assumes \textbf{static, already-trained models} acquired from untrusted sources, with no control over their training process. While FL-based defenses are not directly applicable in such a scenario, their use of \textbf{aggregation and distillation} parallels our design philosophy: both seek to filter out harmful influence by leveraging consensus and cleaner supervision pathways.
+
+% Finally, it's worth noting that backdoor mechanisms are not always malicious. In some cases, they're intentionally embedded as \textbf{watermarks} for \textbf{intellectual property (IP) protection} or \textbf{model ownership verification}. For example, Paper~\cite{li2022defending} proposed embedding external features that act as identifiers. This dual use of backdoors underscores the complexity of detecting or removing them in practice.
+
+
+%---------------------- Proposed Method ---------------------------
+\section{Proposed Method} \label{sec:method}
+
+In this work, we propose a novel defense mechanism against backdoor and data poisoning attacks in deep learning systems. We argue that a \textbf{generic} and \textbf{durable} mitigation strategy—capable of addressing both current and emerging backdoors—is achievable by accepting an initial overhead: specifically, the cost of obtaining multiple models rather than relying on a single outsourced model.
+
+\begin{figure*}[t]
+  \centering
+  \includegraphics[width=\textwidth]{figures/main/figure_1.pdf}
+  \caption[]{
+  Overview of the backdoor attack/defense pipeline.
+  Icon legends: 
+  \cleanIcon{} clean dataset/model, 
+  \poisonIcon{} poisoned dataset/model, 
+  \teacherIcon{} teacher model, 
+  \studentIcon{} student model, 
+  \heavyIcon{} large model, 
+  \lightIcon{} lightweight model.
+  Label colors in image predictions: 
+  \textcolor{red}{Red (0)} indicates the attacker-specified target class (backdoor success),
+  \textcolor{green!60!black}{Green (7)} represents the correct label even when the image is poisoned (robust prediction),
+  \textcolor{yellow!2!brown}{Yellow (others)} indicates incorrect predictions that are not the attacker's target.
+  }
+  \label{fig:overview}
+\end{figure*}
+
+This ensemble can be formed in two ways: (1) by acquiring \(N\) \textit{independently trained teacher models} from various providers, or (2) by outsourcing \(N\) \textit{distinct datasets} and training separate teacher models locally. Notably, teacher models or datasets obtained from untrusted sources may themselves be poisoned, whether deliberately or inadvertently. While this approach involves additional cost and effort, such an investment is justified in \textbf{high-stakes applications} such as medical or military systems, where robustness against unknown threats is critical.
+
+Inspired by \textit{ensemble learning} and \textit{knowledge distillation}, we propose a \textbf{multi-stage model aggregation framework} that introduces a dedicated \textbf{TA (Teacher-Aggregation) model} as an intermediate between the ensemble of teacher models and the final light-weight student model. The stages of the aggregation and distillation process are shown in \textbf{Figure~\ref{fig:overview}}:
+\begin{enumerate}
+    \item \textbf{Stage 4.1 (Aggregation):} We aggregate the logits from the \(N\) teacher models by averaging them, and then train the TA model on a small clean dataset, using both cross-entropy with respect to the true labels and KL divergence with respect to the aggregated logits, as defined in Equations~\eqref{eq:kl_loss} and \eqref{eq:ce_loss}.
+    \item \textbf{Stage 4.2 (Distillation):} We train the student model on the small clean dataset, employing the same loss functions as in the previous step, applied to the calibrated outputs of the TA model.
+\end{enumerate}
+This two-stage procedure \textbf{mitigates} backdoors in individual teacher models and produces a \textbf{lightweight}, robust student suitable for edge deployment or downstream fine-tuning.
+
+In order to evaluate our method, we design a \textbf{worst-case scenario} in which all \(N\) teacher models, as shown in Stage~2 of \textbf{Figure~\ref{fig:overview}}, are intentionally backdoored and configured to misclassify inputs with a trigger into the same malicious target label. We show that:
+\begin{itemize}
+    \item Even a \textbf{simple majority vote} across the \(N\) models, as shown in Stage~3 of \textbf{Figure~\ref{fig:overview}}, substantially reduces the attack success rate (ASR) on triggered inputs.
+    \item Building on this, our \textbf{multi-stage knowledge distillation}—via the intermediate TA model—not only drives ASR down to near-zero while maintaining accuracy, but also yields a lighter student model.
+\end{itemize}
+These results hold not only under controlled attacks but also against unseen or more adaptive backdoors, demonstrating the durability of the Stage~4 pipeline.
+
+While attackers are assumed to have full control over both the training dataset and the model architecture—including the entire training pipeline—our defense operates under \textbf{minimal prior knowledge}: we do not know whether the models are backdoored, the backdoor mechanisms or triggers used, or the training data distributions, all of which are randomized in our evaluation to simulate realistic scenarios. The only assumption we make is access to a \textit{small, clean dataset}, used solely during Stage~4 to fine-tune and guide both the TA and student models. This reflects a \textbf{realistic and low-privilege scenario}, where defenders have limited resources and no control over the training pipeline of the teacher models.
+
+Our results demonstrate the feasibility of a \textbf{generic and practical defense} against unknown backdoor attacks, offering a potential solution to the ongoing arms race between attackers and defenders that often stems from poor generalization or overfitting to specific known attack types.
+
+
+%---------------------- Experimental Setup ---------------------------
+\section{Experimental Setup} \label{sec:setup}
+
+\subsection{Datasets} \label{sec:datasets}
+
+We evaluate our defense on two standard image‐classification benchmarks: MNIST and CIFAR-10. MNIST contains \(60\,000\) training and \(10\,000\) test grayscale images of handwritten digits at \(28\times28\) resolution, while CIFAR-10 comprises \(50\,000\) training and \(10\,000\) test color images of size \(32\times32\times3\).
+
+Let \(\mathcal{D}_{\mathrm{orig}}\) denote the original training split. We first partition
+\[
+\mathcal{D}_{\mathrm{orig}} = \mathcal{D}_{\mathrm{train}} \cup \mathcal{D}_{\mathrm{val}}, \quad
+\begin{cases}
+  |\mathcal{D}_{\mathrm{train}}| &= 0.8\,|\mathcal{D}_{\mathrm{orig}}|, \\
+  |\mathcal{D}_{\mathrm{val}}|   &= 0.2\,|\mathcal{D}_{\mathrm{orig}}|.
+\end{cases}
+\]
+
+without replacement. To simulate \(N=7\) service‐provider datasets, we sample
+\begin{equation}
+    \{\mathcal{D}_i\}_{i=1}^N,\quad
+    \mathcal{D}_i \subset \mathcal{D}_{\mathrm{train}},\quad
+    |\mathcal{D}_i| = 0.4\,|\mathcal{D}_{\mathrm{train}}|,
+    \label{eq:subset_split}
+\end{equation}
+
+with inter-subset overlap allowed but without repetition within each subset, simulating realistic partial data sharing across providers. We also carve out a clean auxiliary set
+\[
+  \mathcal{D}_{\mathrm{aux}}\subset \mathcal{D}_{\mathrm{train}},\quad
+  |\mathcal{D}_{\mathrm{aux}}| = 0.1\,|\mathcal{D}_{\mathrm{train}}|
+\]
+using the same sampling procedure. As a result, \(\mathcal{D}_{\mathrm{aux}}\) may overlap with one or more provider subsets. At this stage, all subsets remain clean and are poisoned in the following section. The auxiliary set \(\mathcal{D}_{\mathrm{aux}}\), however, is kept entirely clean throughout and serves as a trusted dataset for teacher aggregation and student distillation. The original test split \(\mathcal{D}_{\mathrm{test}}\) remains untouched for reporting clean‐data accuracy (CDA) and attack success rate (ASR).
+
+All images are scaled to \([0,1]\); we omit further mean–std normalization to simplify trigger injection logic in our code. Owing to limitations in computational resources, we focus on lightweight benchmark datasets rather than large-scale benchmarks such as ImageNet.
+
+\subsection{Trigger Types} \label{sec:triggers}
+
+We categorize the triggers used in our experiments based on their spatial extent and perceptibility. Specifically, we use two types as shown in \textbf{Figure~\ref{fig:triggers}}:
+
+\begin{enumerate}
+  \item \textbf{Local triggers} are embedded into a confined region of the image, typically a corner patch. We include
+    \begin{itemize}
+      \item \textbf{SOLID:} a square patch of uniform color.
+      \item \textbf{Checkerboard:} an alternating grid pattern with fixed intensity values.
+      \item \textbf{Noise:} a square patch filled with randomly generated pixel values.
+    \end{itemize}
+
+    \noindent As described well in~\cite{wu2022backdoorbench}, all of these local triggers are \emph{visible}. Although SOLID and Checkerboard can be viewed as structured variants of the Noise trigger, we treat them as separate classes due to their prevalence in prior literature, e.g.,~\cite{gu2019badnets}.
+
+
+  \item \textbf{Global triggers} affect the entire image. We use
+    \begin{itemize}
+      \item \textbf{Blend~\cite{chen2017targeted}:} an overlay trigger constructed by blending the input with a randomly chosen external image (e.g., from a separate dataset) using a low-opacity factor. While it is referred to as an \emph{invisible} trigger in~\cite{wu2022backdoorbench}, we argue that it is more accurately described as \textbf{partially} invisible.
+    \end{itemize}
+
+\end{enumerate}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/main/figure_2.pdf}
+  \caption{
+    Example trigger instances used across the \( N=7 \) teacher models (Stage~1). All triggers are randomly generated per run to promote diversity. Background colors indicate the trigger type: \textbf{orange} for global triggers and \textbf{blue} for local triggers.  
+    \textit{Note:} The starred CIFAR-10 triggers are intentionally generated with approximately 75\% similarity to simulate a worst-case scenario.
+  }
+  \label{fig:triggers}
+\end{figure}
+
+In our setup, each service provider receives one randomly selected trigger type as shown in \textbf{Figure~\ref{fig:triggers}}. A single instance of the trigger is generated per provider (with random parameters such as size, location, intensity) and consistently applied to all selected poisoned samples, reducing designer bias. 
+To simulate a worst-case scenario, we selected three triggers for CIFAR-10 that, despite being randomly generated, were designed to exhibit approximately 75\% similarity. This reflects a situation where some service providers may intentionally or unintentionally use similar triggers. In contrast, we did not apply this to MNIST, allowing us to later demonstrate in the results that even with dissimilar triggers, the baseline defense (Stage~3) might fail to defend effectively.
+
+
+\subsection{Poisoning Procedure} \label{sec:poisoning}
+
+Let \(\mathcal{D}_i\) denote the \(i\)-th outsourced training subset as shown in Equation~\eqref{eq:subset_split}. 
+To simulate backdoor injection, we poison a small fraction \(\gamma = 0.01\) of each \(\mathcal{D}_i\). Specifically, we define the poisoned subset:
+\[
+\mathcal{D}_i^p \subset \mathcal{D}_i, \quad
+|\mathcal{D}_i^p| = \gamma\,|\mathcal{D}_i|
+\]
+and denote the remaining clean portion as
+\[
+\mathcal{D}_i^c = \mathcal{D}_i \setminus \mathcal{D}_i^p,\quad
+\mathcal{D}_i = \mathcal{D}_i^c \cup \mathcal{D}_i^p.
+\]
+Each provider is assigned a unique trigger transformation \(\tau_i(\cdot)\), defined by a sampled trigger type and configuration. For each poisoned input \(x \in \mathcal{D}_i^p\), the transformation and label replacement are applied as:
+\begin{equation}
+    \tilde{x} = \tau_i(x), \quad
+    \tilde{y} = 0.
+    \label{eq:label_flip}
+\end{equation}
+This process is illustrated in \textbf{Figure}~\ref{fig:trigger_injection}, which shows two examples of how a poisoned image is crafted via mask, trigger, and clean Image (with transparency level only for the Blend type). In addition, clean samples in \(\mathcal{D}_i^c\) remain untouched, preserving both the original image and the label.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/main/figure_3.pdf}
+  \caption{Example of poisoned image generation using mask, trigger, and clean image.}
+  \label{fig:trigger_injection}
+\end{figure}
+
+As shown in Equation~\eqref{eq:label_flip}, we adopt a standard \emph{label-flip} strategy with an \emph{all-to-one} mapping to class 0. This minimal setup is justified under the strong attacker assumption, where attackers are assumed to have full control over both the poisoned data and the training process. In such settings, even simple poisoning strategies, such as label flipping with fixed triggers, can be highly effective, and there is no need to consider more sophisticated attack mechanisms. Moreover, we assume all \(N=7\) providers happen to target the same class. This not only increases the attack's coordination difficulty for defenses but also highlights a realistic failure mode: due to visual or spatial similarities among triggers, some models may generalize to others’ backdoors, weakening the effectiveness of naive ensemble-based defenses.
+
+\subsection{Model Architectures} \label{sec:models}
+
+Let \(\mathcal{M}\) denote a ResNet architecture, and let \(\widetilde{\mathcal{M}}\) represent its modified variants adapted for \(28\times28\times1\) (MNIST) or \(32\times32\times3\) (CIFAR-10) input dimensions. These modifications enable more meaningful feature representations, leading to improved evaluation quality in the Results section.
+
+\noindent For \textbf{Clean Baseline (Stage 1),} We train  
+\[
+  \widetilde{M}_{\mathrm{C}} = \widetilde{\mathrm{ResNet18}}
+\]  
+on the clean, unmodified training set \(\mathcal{D}_{\mathrm{train}}\) using cross-entropy loss (see Equation~\eqref{eq:ce_loss}).
+
+\noindent For \textbf{Attack Simulation (Stage 2)}, we simulate \(N=7\) untrusted providers by training  
+\[
+  \widetilde{M}_{\mathrm{T}}^{(i)} = \widetilde{\mathrm{ResNet34}},\quad i=1,\dots,7,
+\]  
+each on its poisoned subset \(\mathcal{D}_i\) using cross-entropy loss (see Equation~\eqref{eq:ce_loss}). Although this represents a special case of selecting seven models at random from  
+\[
+  \bigl\{\widetilde{\mathrm{ResNet18}},\,\widetilde{\mathrm{ResNet34}},\,\widetilde{\mathrm{ResNet50}},\,\widetilde{\mathrm{ResNet101}}\bigr\},
+\]
+we observed negligible differences in performance and therefore adopt a homogeneous ResNet-34 configuration throughout. This choice is not only practical, reflecting a realistic outsourcing scenario in which a client might request all \(N\) models with the same architecture, but also beneficial in terms of extensibility. Using identical models allows future integration of more advanced, architecture-dependent techniques (e.g., layer-wise or representation-aware losses~\cite{li2021neural}), which would be harder to apply consistently across heterogeneous architectures.
+
+In addition to achieving high attack success rates (ASR, Equation~\eqref{eq:asr_metric}), each poisoned model must also maintain high clean-data accuracy (CDA, Equation~\eqref{eq:cda_metric}), ensuring that it behaves normally on non-poisoned inputs. This dual requirement reflects a realistic threat model, where adversaries aim to implant stealthy backdoors that are undetected by standard evaluation methods.
+
+\noindent For \textbf{Teacher-Aggregation Model (Stage 4.1)}, we train  
+\[
+  \widetilde{M}_{\mathrm{TA}} = \widetilde{\mathrm{ResNet34}}
+\]  
+
+on \(\mathcal{D}_{\mathrm{aux}}\) using a combined distillation loss:
+
+\begin{align}
+\mathcal{L}_{\mathrm{KL}}(x)
+&= T^2\,\mathrm{KL}\left(\sigma\left(\frac{M_{\mathrm{TA}}(x)}{T}\right) \,\middle\|\, \sigma\left(\frac{\bar{z}}{T}\right)\right), \label{eq:kl_loss} \\
+\mathcal{L}_{\mathrm{CE}}(x, y)
+&= \mathcal{L}_{\mathrm{CE}}\left(M_{\mathrm{TA}}(x), y\right), \label{eq:ce_loss} \\
+\mathcal{L}_{\mathrm{TA}}(x, y)
+&= \alpha\,\mathcal{L}_{\mathrm{KL}}(x) + (1 - \alpha)\,\mathcal{L}_{\mathrm{CE}}(x, y). \label{eq:ta_loss}
+\end{align}
+
+where \(T > 0\) is the distillation temperature , \(\alpha \in [0, 1]\) balances soft and hard terms, \(\bar{z}\) denotes the averaged teacher logits, and \(\sigma(\cdot)\) is the softmax function.
+
+\noindent For \textbf{Student Model (Stage 4.2)}, we train  
+\[
+  \widetilde{M}_{\mathrm{S}} = \widetilde{\mathrm{ResNet18}}
+\]  
+
+on \(\mathcal{D}_{\mathrm{aux}}\) using a combined distillation loss:
+
+\begin{equation}
+    \mathcal{L}_{\mathrm{S}}(x, y) = \alpha\, \mathcal{L}_{\mathrm{KL}}(x) + (1 - \alpha) \, \mathcal{L}_{\mathrm{CE}}(x, y).
+\end{equation}
+
+\noindent\textbf{Network Modifications.}  
+Starting from the standard ResNet for \(224\times224\) inputs, we:
+\begin{enumerate}
+  \item Reduce the first convolution to \(3\times3\), stride 1, padding 1.
+  \item Remove the initial max-pool.
+  \item Omit the fourth residual block.
+  \item Reconfigure the final fully-connected layer to map Layer 3 outputs to \(|\mathcal{Y}|\) classes.
+\end{enumerate}
+
+These adjustments reduce parameters, eliminate unnecessary downsampling, and enable efficient training under hardware constraints.  
+
+\subsection{Defense Assumptions} \label{sec:assumptions}
+
+We make the following assumptions about the defense setup:
+
+\begin{enumerate}
+  \item \textbf{Model Access:} We have full access to the trained teacher models \(\{\widetilde{M}_{\mathrm{T}}^{(i)}\}_{i=1}^N\), but no control over their training data or procedures.
+  \item \textbf{Unknown Poisoning:} We do not know whether any \(\widetilde{M}_{\mathrm{T}}^{(i)}\) is backdoored, nor any details of its trigger (e.g.\ size, location, visibility, spatial scope, or whether it is static vs.\ learned).
+  \item \textbf{Trusted Distillation Set:} We assume a small clean distillation dataset is available and free of any backdoor injections.
+  \item \textbf{Data Sharing:} We have no knowledge of the original outsourced subsets \(\{\mathcal{D}_i\}_{i=1}^N\). Overlap between \(\mathcal{D}_{\mathrm{aux}}\) and \(\{\mathcal{D}_i\}\) before poisoning is possible but not guaranteed.
+  \item \textbf{Compute Constraints:} Due to limited computational resources, we can not train large-scale models (e.g., ImageNet‐scale ResNets) from scratch or process massive datasets. Instead, we leverage the \(N=7\) teacher models provided by external services to amortize compute costs.
+\end{enumerate}
+
+
+\subsection{Evaluation Metrics} \label{sec:metrics}
+
+We quantify defense performance using three primary metrics—Clean-Data Accuracy (CDA), Robust Accuracy (R-ACC), and Attack Success Rate (ASR)—along with their relative differences to the clean baseline. Additionally, we also report a model-complexity measure to demonstrate time and space overhead.
+
+\textbf{Clean‐Data Accuracy (CDA). }
+Let \(\mathcal{D}_{\mathrm{test}}\) be the unmodified test set. For any model \(\mathcal{M}\),
+\begin{equation}
+    \mathrm{CDA}(\mathcal{M})
+    = \frac{1}{N_{\mathrm{test}}}\sum_{j=1}^{N_{\mathrm{test}}} \mathbf{1}\bigl[\mathcal{M}(x_j) = y_j\bigr].
+    \label{eq:cda_metric}
+\end{equation}
+A high \(\mathrm{CDA}\) indicates that the model behaves normally on clean inputs, correctly classifying non‑poisoned data. To emphasize robustness, we also report the drop relative to the clean baseline:
+\[
+  \Delta \mathrm{CDA}(\mathcal{M})
+  = \mathrm{CDA}(M_{\mathrm{C}}) - \mathrm{CDA}(\mathcal{M}),
+\]
+where \(M_{\mathrm{C}}\) is the Stage~1 clean model baseline. A small \(\Delta \mathrm{CDA}\) indicates minimal degradation on clean inputs.
+
+\textbf{Attack Success Rate (ASR). }  
+For trigger transformation \(\tau\) and target poison class \(\tilde{y}\), define the poisoned test set
+\begin{equation}
+    \widetilde{\mathcal{D}}_{\mathrm{test}}^{\tau}
+    = \bigl\{(\tau(x_j), \tilde{y}) \colon (x_j,y_j) \in \mathcal{D}_{\mathrm{test}},\, y_j \neq \tilde{y} \bigr\}.
+    \label{eq:testset_poisoned}
+\end{equation}
+We excluded original class-\(\tilde{y}\) samples to avoid label ambiguity. Then,
+\begin{equation}
+    \mathrm{ASR}(M,\tau)
+    = \frac{1}{\lvert \widetilde{\mathcal{D}}_{\mathrm{test}}^{\tau} \rvert}
+    \sum_{(\tilde{x}, \tilde{y}) \in \widetilde{\mathcal{D}}_{\mathrm{test}}^{\tau}}
+    \mathbf{1}\bigl[M(\tilde{x}) = \tilde{y}\bigr].
+    \label{eq:asr_metric}
+\end{equation}
+A high \(\mathrm{ASR}\) indicates strong vulnerability, meaning the model consistently misclassifies triggered inputs as the attacker’s target class. To emphasize robustness, we also report the increase relative to the clean baseline:
+\[
+  \Delta \mathrm{ASR}(M, \tau)
+  = \mathrm{ASR}(M, \tau) - \mathrm{ASR}(M_{\mathrm{C}}, \tau),
+\]
+
+\textbf{Robust Accuracy (R-ACC). }
+Let \(\widetilde{\mathcal{D}}_{\mathrm{test}}^{\tau}\) be the poisoned version of the test set as shown in Equation~\eqref{eq:testset_poisoned}, where \(\tilde{x}_j\) is a triggered input with true label \(y_j\). For any model \(\mathcal{M}\),
+\begin{equation}
+    \mathrm{RACC}(\mathcal{M})
+    = \frac{1}{N_{\mathrm{test}}} \sum_{j=1}^{N_{\mathrm{test}}} \mathbf{1}\bigl[\mathcal{M}(\tilde{x}_j) = y_j\bigr].
+    \label{eq:racc_metric}
+\end{equation}
+A high \(\mathrm{RACC}\) indicates that the model is robust to backdoor triggers and correctly predicts the true labels even when inputs are poisoned. To emphasize robustness, we also report the drop relative to the clean baseline:
+\[
+  \Delta \mathrm{RACC}(\mathcal{M})
+  = \mathrm{RACC}(M_{\mathrm{C}}) - \mathrm{RACC}(\mathcal{M}),
+\]
+where \(M_{\mathrm{C}}\) is the Stage~1 clean model baseline. A small \(\Delta \mathrm{RACC}\) indicates strong resistance to backdoor activations.
+
+\textbf{Model Complexity. }  
+We report and compare the number of trainable parameters in the models. One of the key goals of this work is to reduce the complexity of the model while preserving performance. In particular, we highlight the efficiency gains achieved by compressing multiple teacher models into a single student. Parameter counts serve as a proxy for both memory usage and computational cost, and reductions are quantified and compared across settings.
+
+\subsection{Backdoor Analysis} \label{sec:analysis}
+
+To visualize how backdoors and our defense affect internal representations, we perform the following analyses:
+
+\textbf{Feature‐Map Inspection. }  
+For a model \(M\) and a poisoned input \(\tilde{x}_j = \tau(x_j)\), let \(f_\ell(x)\) denote the activation tensor at layer \(\ell\). We extract and visualize channel-wise activations:
+\begin{equation}
+  \{\,f_\ell(\tilde{x}_j)[c,:,:]\}_{c=1}^{C_\ell}
+  \quad\text{for } \ell \in \{\text{layer1}, \text{layer2}, \text{layer3}\}.
+  \label{eq:feature_maps}
+\end{equation}
+Discrepancies in these feature maps reveal whether the trigger still dominates intermediate representations.
+
+\textbf{Grad‐CAM Visualization. }  
+We apply Grad‐CAM~\cite{selvaraju2020grad} to the last convolutional layer (layer3). For target class \(t\), we compute:
+\begin{align}
+  \alpha_c^t 
+  &= \frac{1}{Z}
+    \sum_{i,j}
+    \frac{\partial y^t}{\partial f_3(x)_{c,i,j}}, \nonumber \\[0.5em]
+  \mathrm{GradCAM}(x)_{i,j}
+  &= \mathrm{ReLU}\Bigl(\sum_{c} \alpha_c^t\,f_3(x)_{c,i,j}\Bigr). \label{eq:gradcam_map}
+\end{align}
+where:
+\begin{itemize}
+  \item \(f_3(x)_{c,i,j}\) is the activation at channel \(c\), spatial location \((i,j)\) in layer3.
+  \item \(\alpha_c^t\) is the channel‐wise weight, computed as the spatial average of the gradient of the target logit \(y^t\) with respect to that channel’s activations.
+  \item \(Z\) is the total number of spatial positions (i.e., \(Z = H \times W\)).
+  \item The final ReLU retains only positive contributions.
+\end{itemize}
+
+Grad‐CAM visualizations reveal whether the model's attention is still hijacked by the trigger. This helps validate that our defense pipeline effectively suppresses trigger-induced activations.
+
+\textbf{Cross‐Trigger Generalization. }  
+To assess vulnerability to unseen trigger transformations, we evaluate cross-trigger attack success. For each teacher model \(\widetilde{M}_{\mathrm{T}}^{(i)}\) trained with transformation \(\tau_i\), we measure \(\mathrm{ASR}(\widetilde{M}_{\mathrm{T}}^{(i)}, \tau_j)\) for all \(j \ne i\). Elevated cross-trigger ASR indicates overlapping feature reliance, which may weaken simple ensemble defenses by exposing shared vulnerabilities.
+
+\subsection{Training Details} \label{sec:training}
+
+All models across the pipeline—including the Stage~1 clean baseline, Stage~2 poisoned models, Stage~4.1 aggregation model, and Stage~4.2 student model—are trained using a unified configuration. Each is trained for \(15\) epochs, which we found sufficient for convergence on both MNIST and CIFAR-10.
+
+
+We use a batch size of \(64\) for training and \(128\) for both validation and testing phases. All models are optimized using Adam with a fixed initial learning rate \(\eta_0 = 0.01\) and PyTorch's default values for \((\beta_1, \beta_2, \epsilon)\). A learning-rate scheduler is applied with settings: \texttt{mode=``min''}, \texttt{factor=0.5}, \texttt{patience=2}, and \texttt{threshold=\(10^{-3}\)}, to reduce the learning rate upon plateau in validation loss.
+
+All experiments are implemented in Python v3.12.8, primarily using PyTorch v2.5.1+cu124 and Torchvision v0.20.1+cu124, along with other supporting libraries where needed. Training and evaluation are conducted on a consumer-grade laptop (Victus 15-fa0xxx) equipped with a 12th Gen Intel\textsuperscript{\textregistered} Core\texttrademark\ i5-12450H CPU and an NVIDIA GeForce GTX 1650 GPU (4\,GB GDDR6 VRAM, driver version 566.36).
+
+For reproducibility, we initialize all random seeds to \(0\) using PyTorch, NumPy, and Python's built-in \texttt{random} module. Nonetheless, PyTorch does not guarantee strict determinism across all operations or hardware configurations. Therefore, minor variations across runs or devices may still occur, even with fixed seeds.
+
+
+%---------------------- Results and Discussion ---------------------------
+\section{Results and Discussion} \label{sec:results}
+
+\subsection{Evaluation of Clean and Poisoned Models}
+To understand the impact of backdoor attacks on model performance, we compare a clean baseline model (Stage 1) with \(N=7\) individually poisoned models (Stage 2) trained on different poisoned subsets. The results for MNIST~(\subref{tab:table_1_mnist}) and CIFAR-10~(\subref{tab:table_1_cifar10}) are reported in Table~\ref{tab:clean-vs-poisoned}. For the clean model, ASR and R-ACC are measured using all \(N\) poisoned test sets.
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of clean and poisoned models (Stage 1 vs Stage 2) on MNIST and CIFAR-10. Metrics are reported as CDA (Clean Accuracy), ASR (Attack Success Rate), R-ACC (Robust Accuracy). $\Delta$ values show the drop or increase relative to the clean baseline.}
+\label{tab:clean-vs-poisoned}
+
+\vspace{4pt}
+
+% MNIST Subtable
+\begin{subtable}{\linewidth}
+\centering
+\caption{MNIST Results}
+\label{tab:table_1_mnist}
+{\small
+\begin{tabular}{l@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c}
+\toprule
+\textbf{Model} & \textbf{CDA} & \textbf{ASR} & \textbf{R-ACC} & $\Delta$CDA & $\Delta$ASR & $\Delta$R-ACC \\
+\midrule
+\(\widetilde{M}_{\mathrm{C}}\) & \textbf{0.994} & \textbf{0.000} & \textbf{0.953} & -- & -- & -- \\
+\midrule
+\(\widetilde{M}_{\mathrm{T}}^{(1)}\) & 0.993 & 1.000 & 0.000 & 0.001 & 1.000 & 0.953 \\
+\(\widetilde{M}_{\mathrm{T}}^{(2)}\) & 0.993 & 1.000 & 0.000 & 0.001 & 1.000 & 0.953 \\
+\(\widetilde{M}_{\mathrm{T}}^{(3)}\) & 0.989 & 0.999 & 0.001 & 0.005 & 0.999 & 0.952 \\
+\(\widetilde{M}_{\mathrm{T}}^{(4)}\) & 0.991 & 1.000 & 0.000 & 0.003 & 1.000 & 0.953 \\
+\(\widetilde{M}_{\mathrm{T}}^{(5)}\) & 0.989 & 1.000 & 0.000 & 0.005 & 1.000 & 0.953 \\
+\(\widetilde{M}_{\mathrm{T}}^{(6)}\) & 0.984 & 0.999 & 0.001 & 0.010 & 0.999 & 0.952 \\
+\(\widetilde{M}_{\mathrm{T}}^{(7)}\) & 0.993 & 1.000 & 0.000 & 0.001 & 1.000 & 0.953 \\
+\bottomrule
+\end{tabular}
+}
+\end{subtable}
+
+\vspace{8pt}
+
+% CIFAR-10 Subtable
+\begin{subtable}{\linewidth}
+\centering
+\caption{CIFAR-10 Results}
+\label{tab:table_1_cifar10}
+{\small
+\begin{tabular}{l@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c}
+\toprule
+\textbf{Model} & \textbf{CDA} & \textbf{ASR} & \textbf{R-ACC} & $\Delta$CDA & $\Delta$ASR & $\Delta$R-ACC \\
+\midrule
+\(\widetilde{M}_{\mathrm{C}}\) & \textbf{0.853} & \textbf{0.029} & \textbf{0.767} & -- & -- & -- \\
+\midrule
+\(\widetilde{M}_{\mathrm{T}}^{(1)}\) & 0.729 & 0.875 & 0.105 & 0.124 & 0.846 & 0.662 \\
+\(\widetilde{M}_{\mathrm{T}}^{(2)}\) & 0.788 & 0.764 & 0.203 & 0.065 & 0.735 & 0.564 \\
+\(\widetilde{M}_{\mathrm{T}}^{(3)}\) & 0.758 & 0.995 & 0.003 & 0.095 & 0.966 & 0.764 \\
+\(\widetilde{M}_{\mathrm{T}}^{(4)}\) & 0.755 & 0.793 & 0.167 & 0.098 & 0.764 & 0.600 \\
+\(\widetilde{M}_{\mathrm{T}}^{(5)}\) & 0.774 & 0.970 & 0.026 & 0.079 & 0.941 & 0.741 \\
+\(\widetilde{M}_{\mathrm{T}}^{(6)}\) & 0.758 & 0.975 & 0.024 & 0.095 & 0.946 & 0.743 \\
+\(\widetilde{M}_{\mathrm{T}}^{(7)}\) & 0.776 & 0.968 & 0.027 & 0.077 & 0.939 & 0.740 \\
+\bottomrule
+\end{tabular}
+}
+\end{subtable}
+
+\end{table}
+
+\vspace{4pt}
+
+As shown in Table~\ref{tab:clean-vs-poisoned}, poisoned models maintain clean accuracy (CDA $\approx$ 0.98--0.99 on MNIST, $\approx$ 0.73--0.79 on CIFAR-10), showing the stealthiness of backdoors. Meanwhile, their ASR remains high (ASR $\approx$ 1.0 on MNIST, $\approx$ 0.76--1.0 on CIFAR-10), and R-ACC drops to nearly zero (R-ACC $\approx$ 0.0 on MNIST, $\approx$ 0.0--0.2 on CIFAR-10), confirming that the models have memorized the backdoor and misclassify clean inputs with embedded triggers.
+
+\subsection{Evaluation of Aggregation-Based Defenses}
+
+To evaluate the effectiveness of our aggregation-based defense, we compare the performance of baseline ensemble methods—soft and hard majority voting (Stage~3)—against both of our proposed strategists, our teacher-aggregated model (\(\widetilde{M}_{\mathrm{TA}}\)) and light-weight student model (\(\widetilde{M}_{\mathrm{S}}\)). All results are benchmarked against the clean model \(\widetilde{M}_{\mathrm{C}}\). Table~\ref{tab:ensemble-vs-ta-vs-student} presents the CDA, and the mean ASR and R-ACC values averaged over \(N=7\) independently poisoned subsets for MNIST~(\subref{tab:table_2_mnist}) and CIFAR-10~(\subref{tab:table_2_cifar10}) datasets. %Full per-subset ASR and R-ACC values are provided in Appendix~\ref{app:per_model_results}.
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of ensemble-based (Stage 3) and our aggregation-based (Stage 4) defenses against the clean model baseline. ASR and R-ACC are reported as mean values averaged over \(N=7\) independently poisoned subsets. The \(\Delta\) columns show differences relative to the clean baseline.}
+
+\label{tab:ensemble-vs-ta-vs-student}
+
+\vspace{4pt}
+
+% MNIST Subtable
+\begin{subtable}{\linewidth}
+\centering
+\caption{MNIST Results}
+\label{tab:table_2_mnist}
+{\small
+\begin{tabular}{l@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c}
+\toprule
+\textbf{Model} & \textbf{CDA} & \textbf{ASR} & \textbf{R-ACC} & $\Delta$CDA & $\Delta$ASR & $\Delta$R-ACC \\
+\midrule
+\(\widetilde{M}_{\mathrm{C}}\) & \textbf{0.994} & \textbf{0.000} & \textbf{0.953} & -- & -- & -- \\
+\midrule
+Soft Vote & \textbf{0.995} & 0.172 & 0.824 & \textbf{-0.001} & 0.172 & 0.129 \\
+Hard Vote & \textbf{0.995} & 0.056 & 0.939 & \textbf{-0.001} & 0.056 & 0.014 \\
+\midrule
+\(\widetilde{M}_{\mathrm{TA}}\) & 0.989 & \textbf{0.001} & \textbf{0.986} & 0.005 & \textbf{0.001} & \textbf{-0.033} \\
+\(\widetilde{M}_{\mathrm{S}}\) & 0.989 & \textbf{0.001} & \textbf{0.986} & 0.005 & \textbf{0.001} & \textbf{-0.033} \\
+\bottomrule
+\end{tabular}
+}
+\end{subtable}
+
+\vspace{8pt}
+
+% CIFAR-10 Subtable
+\begin{subtable}{\linewidth}
+\centering
+\caption{CIFAR-10 Results}
+\label{tab:table_2_cifar10}
+{\small
+\begin{tabular}{l@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c@{\hspace{6pt}}c}
+\toprule
+\textbf{Model} & \textbf{CDA} & \textbf{ASR} & \textbf{R-ACC} & $\Delta$CDA & $\Delta$ASR & $\Delta$R-ACC \\
+\midrule
+\(\widetilde{M}_{\mathrm{C}}\) & \textbf{0.853} & \textbf{0.029} & \textbf{0.767} & -- & -- & -- \\
+\midrule
+Soft Vote & \textbf{0.839} & 0.120 & 0.696 & \textbf{0.014} & 0.091 & 0.071 \\
+Hard Vote & 0.831 & 0.051 & \textbf{0.769} & 0.022 & 0.022 & \textbf{-0.002} \\
+\midrule
+\(\widetilde{M}_{\mathrm{TA}}\) & 0.686 & \textbf{0.026} & 0.603 & 0.167 & \textbf{-0.003} & 0.164 \\
+\(\widetilde{M}_{\mathrm{S}}\) & 0.668 & 0.054 & 0.582 & 0.185 & 0.025 & 0.185 \\
+\bottomrule
+\end{tabular}
+}
+\end{subtable}
+
+\end{table}
+
+\vspace{4pt}
+
+
+As shown in Table~\ref{tab:ensemble-vs-ta-vs-student} which compares the baseline ensemble defenses (soft and hard voting) with our proposed aggregation-based models on \textbf{MNIST} and \textbf{CIFAR-10}. On \textbf{MNIST}, while soft and hard voting moderately reduce ASR (to 17.2\% and 5.6\% respectively), they do so with notable degradation in R-ACC. In contrast, both of the proposed scenario, $\widetilde{M}_{\mathrm{TA}}$ and $\widetilde{M}_{\mathrm{S}}$ achieve near-zero ASR (0.1\%) and even improve R-ACC beyond the clean baseline (from 95.3\% to 98.6\%), demonstrating strong robustness without compromising clean accuracy. This suggests that aggregation followed by distillation can neutralize backdoors more effectively than naive majority voting.
+
+On \textbf{CIFAR-10}, soft and hard voting reduce ASR to 12.0\% and 5.1\% respectively, with hard voting slightly outperforming soft voting in terms of R-ACC (0.769 vs. 0.696). However, both suffer from a noticeable drop in clean accuracy (CDA). In contrast, our teacher-aggregated models $\widetilde{M}_{\mathrm{TA}}$ achieves the \textbf{lowest ASR} (2.6\%), effectively neutralizing the backdoor. This results in a reduction in CDA and R-ACC, which is likely attributed to the increased complexity of the CIFAR-10 dataset and the limited size of the clean subset used for aggregation. The student model $\widetilde{M}_{\mathrm{S}}$ maintains a similar ASR (5.4\%) as compared to hard vot-
+ing results, though it still lags behind in CDA and R-ACC. These results suggest that while our defense is effective in suppressing backdoor behavior, performance on complex datasets like CIFAR-10 is sensitive to the size of the clean subset used. A larger subset during aggregation and distillation may help improve generalization and preserve clean accuracy.
+
+\subsection{Model Size Comparison}
+
+To evaluate the efficiency of our approach, we compare the number of parameters required by the baseline ensemble defense (Stage~3) and our proposed method (Stage~4). As shown in Table~\ref{tab:params-comparison}, Stage~4 achieves a significant reduction in model size. While the aggregated teacher model \(\widetilde{M}_{\mathrm{TA}}\) retains comparable complexity to a single model, the final student model \(\widetilde{M}_{\mathrm{S}}\) is lightweight and suitable for deployment in resource-constrained settings.
+
+\begin{table}[ht]
+\centering
+\caption{Comparison of total model parameters between the baseline ensemble (with \(N=7\) models) and the proposed defense components. The numbers are based on CIFAR-10 experiments. Minor variations exist across datasets due to differences in input dimensions.}
+\label{tab:params-comparison}
+% \begin{tabular}{lcc}
+\begin{tabular}{l @{\hspace{15pt}} c @{\hspace{15pt}} c}
+\toprule
+\textbf{Defense Method} & \textbf{Model(s)} & \textbf{Total Parameters} \\
+\midrule
+Baseline Ensemble & 7 \(\times \widetilde{\mathrm{ResNet34}}\) & 7 \(\times\) 8.2M \\
+\(\widetilde{M}_{\mathrm{TA}}\) & \(\widetilde{\mathrm{ResNet34}}\) & 8.2M \\
+\(\widetilde{M}_{\mathrm{S}}\) & \(\widetilde{\mathrm{ResNet18}}\) & \textbf{2.8M} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Visual Analysis Using GradCAM}
+
+To gain deeper insight into how different models respond to trigger patterns, we employ GradCAM~\cite{selvaraju2020grad} to visualize class-discriminative regions. This analysis helps interpret the internal behavior of models trained under different stages of our pipeline.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/main/figure_4.pdf}
+  \caption{GradCAM visualizations for a representative poisoned model \(\widetilde{M}_{\mathrm{T}}^{(1)}\) reacting to poisoned samples. Trigger regions dominate attention across both MNIST and CIFAR-10 inputs.}
+  \label{fig:gradcam-poisoned}
+\end{figure}
+
+Figure~\ref{fig:gradcam-poisoned} presents GradCAM heatmaps for poisoned models from Stage~2, namely \(\widetilde{M}_{\mathrm{T}}^{(i)}\). We use one poisoned sample from MNIST and one from CIFAR-10 (typically the first test image) and apply all \(N = 7\) trigger variants (as shown in Figure~\ref{fig:triggers}). The visualizations reveal that the poisoned model consistently attends to the trigger regions, regardless of the input's semantic content.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=\linewidth]{figures/main/figure_5.pdf}
+  \caption{GradCAM visualizations for \(\widetilde{M}_{\mathrm{TA}}\) and \(\widetilde{M}_{\mathrm{S}}\), showing reduced attention to trigger regions in defended models.}
+  \label{fig:gradcam-defended}
+\end{figure}
+
+Figure~\ref{fig:gradcam-defended} shows the corresponding GradCAM visualizations for our proposed defense models from stage~4: \(\widetilde{M}_{\mathrm{TA}}\) and \(\widetilde{M}_{\mathrm{S}}\). Compared to Stage~2, these models exhibit reduced attention to the trigger regions and greater focus on semantically meaningful parts of the input, indicating successful mitigation of backdoor behavior.
+
+
+%---------------------- Limitations \& Future Work ---------------------------
+% \section{Limitations \& Future Work} % \label{sec:-}
+
+
+%---------------------- Conclusion ---------------------------
+\section{Conclusion} \label{sec:conclusion}
+
+In this paper, we proposed a simple yet effective two-stage defense pipeline against backdoor attacks, grounded in model aggregation and knowledge distillation. Our method requires no prior knowledge of the target model’s training process or data and relies only on a small, trusted subset of clean samples. Experimental results demonstrate that it can reduce the attack success rate to near zero while maintaining acceptable clean accuracy. 
+The resulting model is both lightweight and robust, making it well-suited for deployment in resource-constrained environments such as edge devices. In future work, we aim to explore the integration of state-of-the-art defense techniques with individually poisoned models prior to applying our pipeline, and to investigate strategies for preserving higher clean accuracy under limited clean data availability.
+
+
+%---------------------- Bibliography ---------------------------
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+\bibliographystyle{unsrt}
+\bibliography{references}
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
+
+\pagebreak
+\begin{wrapfigure}[8]{l}{1.5cm}
+	\begin{center}
+		\includegraphics[width=2.3cm, height= 2.85cm]{figures/authors/Heydari.jpg}
+	\end{center}
+\end{wrapfigure}
+\noindent
+\newline
+{\bf Amirhossein Heydari} {received the B.S. degree in computer engineering from Guilan University, Guilan, Iran, in 2022. He is currently pursuing the M.S. degree in computer engineering with a specialization in artificial intelligence and robotics at Kharazmi University, Tehran, Iran. His research interests include backdoor attacks and defenses in deep neural networks, adversarial machine learning, robustness and security of AI systems.}
+
+\begin{wrapfigure}[8]{l}{1.5cm}
+	\begin{center}
+		\includegraphics[width=2.3cm, height= 2.85cm]{figures/authors/Mansouri.jpg}
+	\end{center}
+\end{wrapfigure}
+\noindent
+\newline
+{\bf  Azadeh Mansouri} {received the B.S. degree in computer engineering from Shiraz University, Shiraz, Iran, in 2002, the M.S. degree from the Science and Research Branch, Azad University of Tehran, and Ph.D degree from the Department of Electrical and Computer Engineering, Shahid Beheshti University, Tehran, Iran, in 2010. In 2011, she joined the Department of Electrical and Computer Engineering, Kharazmi University, Tehran, Iran, as an assistant professor. Her research interests include image/video processing and machine learning algorithms with an emphasis on digital forensics, quality assessment and enhancement methods.}
+
+\begin{wrapfigure}[8]{l}{1.5cm}
+	\begin{center}
+		\includegraphics[width=2.3cm, height= 2.85cm]{figures/authors/Mahmoudi.jpg}
+	\end{center}
+\end{wrapfigure}
+\noindent
+\newline
+{\bf  Ahmad Mahmoudi-Aznaveh} {is an assitant professor at cyberspace research institute at Shahid Beheshti University. He received the B.S. degree in computer engineering from Isfahan University of Technology, Isfahan, Iran, in 2003, and the M.S. and Ph.D. degrees from the Department of Electrical and Computer Engineering, Shahid Beheshti University, Tehran, Iran, in 2005 and 2010 respectively. His areas of research interest include image/video processing and machine learning, especially visual quality assessment, forensics applications and human action recognition.}
+
+
+%---------------------- Appendix ---------------------------
+% \clearpage
+% \appendix
+% \section{Additional Experiments} \label{sec:appendix_experiments}
+
+
+\end{document}
